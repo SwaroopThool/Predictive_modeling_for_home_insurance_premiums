@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Home Insurance Premium Prediction</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg1:#eef6ff; --card:#fff; --muted:#6b7280; --accent:#2563eb;
+    --success:#16a34a; --warn:#f59e0b; --danger:#ef4444;
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Roboto,Arial,sans-serif;background:linear-gradient(135deg,var(--bg1),#f7fbff);display:flex;justify-content:center;padding:32px;}
+  .container{width:100%;max-width:1100px;background:var(--card);border-radius:20px;padding:22px;box-shadow:0 20px 50px rgba(15,23,42,.08);}
+  header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+  h1{font-size:22px;margin:0;color:#0f172a}
+  p.lead{margin:0;color:var(--muted);font-size:13px}
+  .layout{display:grid;grid-template-columns:1fr 480px;gap:20px}
+  @media(max-width:1000px){.layout{grid-template-columns:1fr}}
+  .card{background:#fbfdff;padding:16px;border-radius:var(--radius);box-shadow:0 6px 18px rgba(2,6,23,.04);}
+  .section-title{font-weight:700;color:#0f172a;margin:0 0 12px 0;font-size:15px;border-bottom:3px solid rgba(37,99,235,.08);padding-bottom:8px;}
+  form .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;}
+  @media(max-width:560px){form .grid{grid-template-columns:1fr}}
+  .input-group{display:flex;flex-direction:column;}
+  label{font-size:13px;color:var(--muted);margin-bottom:6px;font-weight:600;}
+  input,select{padding:10px 12px;border-radius:10px;border:1px solid #e6eef8;font-size:14px;outline:none;background:white;}
+  .submit-row{margin-top:12px;display:flex;gap:12px;}
+  button.primary{background:linear-gradient(180deg,var(--accent),#1e40af);color:white;border:none;padding:11px 16px;border-radius:10px;cursor:pointer;font-weight:700;box-shadow:0 8px 24px rgba(37,99,235,.18);}
+  button.ghost{background:transparent;border:1px solid #e6eef8;padding:10px 14px;border-radius:10px;cursor:pointer;}
+  .right-col{display:flex;flex-direction:column;gap:14px;}
+  .result-box{padding:14px;border-radius:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;}
+  .result-text{font-weight:800;font-size:16px;color:#071133;}
+  .result-sub{font-size:13px;color:var(--muted);font-weight:600;}
+</style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Home Insurance Premium Prediction</h1>
+        <p class="lead">Enter property and risk details — get predicted premium.</p>
+      </div>
+    </header>
+
+    <div class="layout">
+      <!-- LEFT: Form -->
+      <div class="card">
+        <form id="predictionForm">
+          <div class="section">
+            <h3 class="section-title">Property & Risk Info</h3>
+            <div class="grid">
+              <div class="input-group"><label>Property Size (sq.ft)</label><input name="Property_Size" type="number" value="2500"></div>
+              <div class="input-group"><label>Number of Rooms</label><input name="Num_Rooms" type="number" value="6"></div>
+              <div class="input-group"><label>Year Built</label><input name="Year_Built" type="number" value="1995"></div>
+              <div class="input-group"><label>Property Age</label><input name="Property_Age" type="number" value="28"></div>
+              <div class="input-group"><label>Roof Age</label><input name="Roof_Age" type="number" value="10"></div>
+              <div class="input-group"><label>Replacement Cost (k$)</label><input name="Replacement_Cost_k" type="number" value="320"></div>
+              <div class="input-group"><label>ZIP Code</label><input name="ZIP_Code_Code" type="number" value="12345"></div>
+              <div class="input-group"><label>Distance to Coast (km)</label><input name="Distance_To_Coast_km" type="number" value="12.5" step="0.1"></div>
+              <div class="input-group"><label>Distance to Fire Station (km)</label><input name="Distance_To_FireStation_km" type="number" value="3.2" step="0.1"></div>
+              <div class="input-group"><label>Population Density</label><input name="Population_Density" type="number" value="2500"></div>
+              <div class="input-group"><label>Flood Zone Score</label><input name="Flood_Zone_Score" type="number" value="2"></div>
+              <div class="input-group"><label>Earthquake Risk</label><input name="Earthquake_Risk" type="number" value="1"></div>
+              <div class="input-group"><label>Weather Hazard Score</label><input name="Weather_Hazard_Score" type="number" value="3"></div>
+              <div class="input-group"><label>Crime Rate Index</label><input name="Crime_Rate_Index" type="number" value="45"></div>
+              <div class="input-group"><label>Historical Claims</label><input name="Historical_Claims" type="number" value="1"></div>
+              <div class="input-group"><label>Avg Claim Amount Index</label><input name="Avg_Claim_Amount_Index" type="number" value="110"></div>
+              <div class="input-group"><label>Risk Category</label><input name="Risk_Category" type="number" value="2"></div>
+            </div>
+          </div>
+          <div class="submit-row">
+            <button type="button" class="primary" id="predictBtn">Predict Premium</button>
+            <button type="reset" class="ghost">Reset</button>
+          </div>
+          <div id="result" style="margin-top:14px;text-align:center;font-weight:800"></div>
+        </form>
+      </div>
+
+      <!-- RIGHT: Result -->
+      <div class="right-col">
+        <div id="resultCard" class="card result-box">
+          <div>
+            <div class="result-text" id="premiumLabel">Awaiting prediction</div>
+            <div class="result-sub" id="premiumFactors">—</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+document.getElementById('predictBtn').addEventListener('click', async ()=>{
+  const fd = new FormData(document.getElementById('predictionForm'));
+  const obj = Object.fromEntries(fd.entries());
+  Object.keys(obj).forEach(k=>{if(!isNaN(obj[k])) obj[k]=Number(obj[k])});
+  
+  try{
+    const resp = await fetch("http://127.0.0.1:5005/predict_premium", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify(obj)
+    });
+    if(!resp.ok) throw new Error(resp.status);
+    const data = await resp.json();
+    document.getElementById('premiumLabel').textContent = `Predicted Premium: $${data.prediction.toFixed(2)}`;
+    document.getElementById('premiumFactors').textContent = "Based on your input features.";
+  } catch(e){
+    document.getElementById('premiumLabel').textContent = "Error fetching prediction";
+    document.getElementById('premiumFactors').textContent = e.message;
+  }
+});
+</script>
+</body>
+</html>

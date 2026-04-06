@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Credit Risk Prediction</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+  :root{
+    --bg1:#eef6ff; --card:#fff; --muted:#6b7280; --accent:#2563eb;
+    --success:#16a34a; --warn:#f59e0b; --danger:#ef4444;
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Roboto,Arial,sans-serif;background:linear-gradient(135deg,var(--bg1),#f7fbff);display:flex;justify-content:center;padding:32px;}
+  .container{width:100%;max-width:1100px;background:var(--card);border-radius:20px;padding:22px;box-shadow:0 20px 50px rgba(15,23,42,.08);}
+  header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+  h1{font-size:22px;margin:0;color:#0f172a}
+  p.lead{margin:0;color:var(--muted);font-size:13px}
+  .layout{display:grid;grid-template-columns:1fr 480px;gap:20px}
+  @media(max-width:1000px){.layout{grid-template-columns:1fr}}
+  .card{background:#fbfdff;padding:16px;border-radius:var(--radius);box-shadow:0 6px 18px rgba(2,6,23,.04);}
+  .section-title{font-weight:700;color:#0f172a;margin:0 0 12px 0;font-size:15px;border-bottom:3px solid rgba(37,99,235,.08);padding-bottom:8px;}
+  form .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;}
+  @media(max-width:560px){form .grid{grid-template-columns:1fr}}
+  .input-group{display:flex;flex-direction:column;}
+  label{font-size:13px;color:var(--muted);margin-bottom:6px;font-weight:600;}
+  input,select{padding:10px 12px;border-radius:10px;border:1px solid #e6eef8;font-size:14px;outline:none;background:white;}
+  .range-row{display:flex;align-items:center;gap:10px;}
+  .range-value{min-width:56px;text-align:right;font-weight:700;color:#0f172a;font-size:13px;}
+  .submit-row{margin-top:12px;display:flex;gap:12px;}
+  button.primary{background:linear-gradient(180deg,var(--accent),#1e40af);color:white;border:none;padding:11px 16px;border-radius:10px;cursor:pointer;font-weight:700;box-shadow:0 8px 24px rgba(37,99,235,.18);}
+  button.ghost{background:transparent;border:1px solid #e6eef8;padding:10px 14px;border-radius:10px;cursor:pointer;}
+  .right-col{display:flex;flex-direction:column;gap:14px;}
+  .result-box{padding:14px;border-radius:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;}
+  .result-text{font-weight:800;font-size:16px;color:#071133;}
+  .result-sub{font-size:13px;color:var(--muted);font-weight:600;}
+  canvas{width:100%!important;height:220px!important;border-radius:10px;background:white;padding:12px;}
+  .legend{display:flex;gap:10px;justify-content:center;color:var(--muted);font-size:13px;}
+  .legend .sw{width:12px;height:12px;display:inline-block;border-radius:3px;margin-right:6px;}
+  footer.note{margin-top:12px;color:var(--muted);font-size:13px;text-align:center;}
+</style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Credit Risk Prediction</h1>
+        <p class="lead">Enter applicant financial details — get predicted credit risk.</p>
+      </div>
+    </header>
+
+    <div class="layout">
+      <!-- LEFT: Form -->
+      <div class="card">
+        <form id="predictionForm">
+          <div class="section">
+            <h3 class="section-title">Personal & Financial Info</h3>
+            <div class="grid">
+              <div class="input-group"><label>Age</label><input name="Age" type="number" value="30" min="18" max="100" required></div>
+              <div class="input-group"><label>Income (USD)</label><input name="Income" type="number" value="40000" step="500"></div>
+              <div class="input-group"><label>Credit Score</label><input name="Credit_Score" type="number" value="650" min="300" max="850"></div>
+              <div class="input-group"><label>Monthly Spend</label><input name="Monthly_Spend" type="number" value="1500"></div>
+              <div class="input-group"><label>Repayment Ratio (%)</label><input name="Repayment_Ratio" type="number" value="90" min="0" max="100"></div>
+              <div class="input-group"><label>Late Payments</label><input name="Late_Payments" type="number" value="2"></div>
+              <div class="input-group"><label>Existing Loans</label><input name="Existing_Loans" type="number" value="1"></div>
+              <div class="input-group"><label>Cash Advances</label><input name="Cash_Advances" type="number" value="500"></div>
+              <div class="input-group"><label>Debt to Income (%)</label><input name="Debt_to_Income" type="number" value="35"></div>
+              <div class="input-group"><label>Credit Utilization (%)</label><input name="Credit_Utilization" type="number" value="45"></div>
+              <div class="input-group">
+                <label>Credit Limit Category</label>
+                <select name="Credit_Limit_Category">
+                  <option value="Low">Low</option>
+                  <option value="Medium" selected>Medium</option>
+                  <option value="High">High</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <div class="submit-row">
+            <button type="button" class="primary" id="predictBtn">Predict</button>
+            <button type="reset" class="ghost">Reset</button>
+          </div>
+          <div id="result" style="margin-top:14px;text-align:center;font-weight:800"></div>
+        </form>
+      </div>
+
+      <!-- RIGHT: Results -->
+      <div class="right-col">
+        <div id="resultCard" class="card result-box">
+          <div>
+            <div class="result-text" id="riskLabel">Awaiting prediction</div>
+            <div class="result-sub" id="riskFactors">—</div>
+          </div>
+          <div id="riskDot" style="width:14px;height:14px;border-radius:6px;background:#94a3b8"></div>
+        </div>
+        <div class="card">
+          <canvas id="gaugeChart"></canvas>
+          <div class="legend"><div><span class="sw" style="background:var(--danger)"></span> Risk</div><div><span class="sw" style="background:#e6eef8"></span> Remaining</div></div>
+        </div>
+        <div class="card">
+          <canvas id="barChart"></canvas>
+          <div class="legend"><div><span class="sw" style="background:#2563eb"></span> Debt</div><div><span class="sw" style="background:#10b981"></span> Utilization</div><div><span class="sw" style="background:#f59e0b"></span> Late Pay</div></div>
+        </div>
+      </div>
+    </div>
+    <footer class="note">Tip: Prediction will call <code>http://127.0.0.1:5005/predict_credit</code>. If backend fails, a heuristic estimate is shown.</footer>
+  </div>
+
+<script>
+/* --- Charts --- */
+const gaugeChart = new Chart(document.getElementById('gaugeChart'), {
+  type:'doughnut',
+  data:{labels:['Risk','Remaining'],datasets:[{data:[0,100],backgroundColor:['#ef4444','#ecf0f3'],borderWidth:0}]},
+  options:{circumference:180,rotation:270,cutout:'70%',plugins:{legend:{display:false},tooltip:{enabled:false}}}
+});
+const barChart = new Chart(document.getElementById('barChart'), {
+  type:'bar',
+  data:{labels:['Debt','Utilization','Late Payments'],datasets:[{data:[0,0,0],backgroundColor:['#2563eb','#10b981','#f59e0b']}]},
+  options:{scales:{y:{beginAtZero:true}},plugins:{legend:{display:false}}}
+});
+
+/* --- Predict --- */
+document.getElementById('predictBtn').addEventListener('click', async ()=>{
+  const fd=new FormData(document.getElementById('predictionForm'));
+  const obj=Object.fromEntries(fd.entries());
+  // numeric conversion
+  Object.keys(obj).forEach(k=>{if(!isNaN(obj[k])) obj[k]=Number(obj[k])});
+  
+  try{
+    const resp=await fetch("http://127.0.0.1:5005/predict_credit",{
+      method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(obj)});
+    if(!resp.ok) throw new Error(resp.status);
+    const data=await resp.json();
+    const prob=data.probability??0.5;
+    updateUI(Math.round(prob*100),obj);
+  }catch(e){
+    // fallback heuristic
+    const score=Math.round((obj.Debt_to_Income*0.4)+(obj.Credit_Utilization*0.4)+(obj.Late_Payments*5));
+    const pct=Math.min(100,score);
+    updateUI(pct,obj,true);
+  }
+});
+
+/* --- UI update --- */
+function updateUI(pct,obj,fallback=false){
+  const labelEl=document.getElementById('riskLabel');
+  const subEl=document.getElementById('riskFactors');
+  const dot=document.getElementById('riskDot');
+  let badge,color;
+  if(pct>70){badge='High';color='var(--danger)';}
+  else if(pct>40){badge='Medium';color='var(--warn)';}
+  else {badge='Low';color='var(--success)';}
+  labelEl.textContent=`${badge} Risk — ${pct}%`;
+  dot.style.background=color;
+  subEl.textContent=`Top factors: Debt ${obj.Debt_to_Income}, Utilization ${obj.Credit_Utilization}, LatePay ${obj.Late_Payments}`+(fallback?' (estimate)':'');
+  gaugeChart.data.datasets[0].data=[pct,100-pct];gaugeChart.update();
+  barChart.data.datasets[0].data=[obj.Debt_to_Income,obj.Credit_Utilization,obj.Late_Payments];barChart.update();
+  document.getElementById('result').textContent=`Predicted risk: ${pct}%`;
+}
+</script>
+</body>
+</html>

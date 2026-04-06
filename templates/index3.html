@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Home Insurance Premium Prediction</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+  :root{
+    --bg1:#eef6ff; --card:#fff; --muted:#6b7280; --accent:#2563eb;
+    --success:#16a34a; --warn:#f59e0b; --danger:#ef4444;
+    --radius:14px;
+    --blue: #2563eb;
+    --green: #10b981;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Roboto,Arial,sans-serif;background-image: url('static/sample2.jpg');background-size: cover;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  background-position: center center;background-color:#eef6ff;display:flex;justify-content:center;align-items:center;min-height:100vh;padding:32px;}
+  .container{width:100%;max-width:900px;background:var(--card);border-radius:20px;padding:30px;box-shadow:0 20px 50px rgba(15,23,42,.08);display:flex;gap:30px;}
+  @media(max-width: 800px) {
+    .container {flex-direction: column;}
+  }
+  .left-col {flex: 2;}
+  .right-col {flex: 1; min-width: 300px;}
+  h1{font-size:22px;margin:0;color:#0f172a;font-weight:700;}
+  p.lead{margin:0;color:var(--muted);font-size:16px;margin-top:4px;}
+  .form-section {margin-bottom: 24px;}
+  .section-title{font-weight:700;color:#0f172a;margin:0 0 12px 0;font-size:18px;}
+  form .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;}
+  @media(max-width: 560px){form .grid{grid-template-columns:1fr}}
+  .input-group{display:flex;flex-direction:column;}
+  label{font-size:14px;color:var(--muted);margin-bottom:6px;font-weight:500;}
+  input{padding:12px;border-radius:10px;border:1px solid #e6eef8;font-size:14px;outline:none;background:white;width: 100%;}
+  .button-row{margin-top:24px;}
+  button.primary{background:linear-gradient(180deg,var(--accent),#1e40af);color:white;border:none;padding:12px 24px;border-radius:8px;cursor:pointer;font-weight:700;box-shadow:0 8px 24px rgba(37,99,235,.18);font-size: 16px;}
+  .premium-result {text-align: center; margin-bottom: 20px;}
+  .premium-result h2 {font-size: 18px; color: #0f172a; margin: 0 0 10px 0;}
+  .premium-value {font-size: 48px; font-weight: 700; color: #0f172a; margin-bottom: 5px;}
+  .premium-subtext {font-size: 14px; color: var(--muted); margin: 0;}
+  .chart-card {background: #fbfdff; padding: 20px; border-radius: 14px; box-shadow: 0 6px 18px rgba(2,6,23,.04); text-align: center;}
+  .chart-title {font-weight:700;color:#0f172a;margin:0 0 20px 0;font-size:18px;}
+  .legend {display: flex; justify-content: center; gap: 20px; margin-top: 20px;}
+  .legend-item {display: flex; align-items: center; font-size: 14px; color: var(--muted);}
+  .legend-color {width: 12px; height: 12px; border-radius: 50%; margin-right: 8px;}
+</style>
+</head>
+<body>
+  <div class="container">
+    <div class="left-col">
+      <h1>Home Insurance Premium Prediction</h1>
+      <p class="lead">Enter property and risk details — get predicted premium.</p>
+      <form id="predictionForm">
+        <div class="form-section">
+          <h3 class="section-title">Property Details</h3>
+          <div class="grid">
+            <div class="input-group"><label>Property Size (sq.ft)</label><input name="Property_Size" type="number" value="2500"></div>
+            <div class="input-group"><label>Number of Rooms</label><input name="Num_Rooms" type="number" value="6"></div>
+            <div class="input-group"><label>Year Built</label><input name="Year_Built" type="number" value="1995"></div>
+            <div class="input-group"><label>Property Age</label><input name="Property_Age" type="number" value="28"></div>
+            <div class="input-group"><label>Roof Age</label><input name="Roof_Age" type="number" value="10"></div>
+            <div class="input-group"><label>Replacement Cost (k$)</label><input name="Replacement_Cost_k" type="number" value="320"></div>
+          </div>
+        </div>
+        <div class="form-section">
+          <h3 class="section-title">Risk & Location</h3>
+          <div class="grid">
+            <div class="input-group"><label>ZIP Code</label><input name="ZIP_Code_Code" type="number" value="12345"></div>
+            <div class="input-group"><label>Distance to Coast (km)</label><input name="Distance_To_Coast_km" type="number" value="12.5" step="0.1"></div>
+            <div class="input-group"><label>Distance to Fire Station (km)</label><input name="Distance_To_FireStation_km" type="number" value="3.2" step="0.1"></div>
+            <div class="input-group"><label>Population Density</label><input name="Population_Density" type="number" value="2500"></div>
+            <div class="input-group"><label>Flood Zone Score</label><input name="Flood_Zone_Score" type="number" value="2"></div>
+            <div class="input-group"><label>Earthquake Risk</label><input name="Earthquake_Risk" type="number" value="1"></div>
+            <div class="input-group"><label>Weather Hazard Score</label><input name="Weather_Hazard_Score" type="number" value="3"></div>
+            <div class="input-group"><label>Crime Rate Index</label><input name="Crime_Rate_Index" type="number" value="45"></div>
+            <div class="input-group"><label>Historical Claims</label><input name="Historical_Claims" type="number" value="1"></div>
+            <div class="input-group"><label>Avg Claim Amount Index</label><input name="Avg_Claim_Amount_Index" type="number" value="110"></div>
+            <div class="input-group"><label>Risk Category</label><input name="Risk_Category" type="number" value="2"></div>
+          </div>
+        </div>
+        <div class="button-row">
+          <button type="button" class="primary" id="predictBtn">Predict Premium</button>
+        </div>
+      </form>
+    </div>
+    
+    <div class="right-col">
+      <div class="premium-result">
+        <h2>Premium Result</h2>
+        <div class="premium-value" id="predictedPremiumValue">$1,234</div>
+        <p class="premium-subtext">Predicted Premium</p>
+      </div>
+
+      <div class="chart-card">
+        <h3 class="chart-title">Premium Composition</h3>
+        <canvas id="compositionChart"></canvas>
+        <div class="legend">
+          <div class="legend-item"><span class="legend-color" style="background-color: var(--blue);"></span>Risk</div>
+          <div class="legend-item"><span class="legend-color" style="background-color: var(--green);"></span>Location</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+const compositionChart = new Chart(document.getElementById('compositionChart'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Risk', 'Location'],
+    datasets: [{
+      data: [60, 40],
+      backgroundColor: ['#2563eb', '#10b981'],
+      hoverOffset: 4
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: {
+      legend: { display: false },
+      tooltip: { enabled: false }
+    }
+  }
+});
+</script>
+</body>
+</html>
